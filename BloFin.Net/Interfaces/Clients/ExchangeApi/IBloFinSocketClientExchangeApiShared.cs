@@ -31,6 +31,7 @@ namespace BloFin.Net.Interfaces.Clients.FuturesApi
         ISubscribeBalancesSocket,
         ISubscribeFuturesOrdersSocket,
         ISubscribePositionsSocket,
-        ISubscribeFundingInfoSocket
+        ISubscribeFundingInfoSocket,
+        ISubscribeIncrementalOrderBookSocket
     { }
 }

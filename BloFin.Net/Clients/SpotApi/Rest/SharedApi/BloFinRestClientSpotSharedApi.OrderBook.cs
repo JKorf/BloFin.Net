@@ -21,7 +21,7 @@ namespace BloFin.Net.Clients.SpotApi
 
             var result = await _api.ExchangeData.GetOrderBookAsync(
                 request.Symbol!.GetSymbol(FormatSymbol),
-                depth: request.Limit ?? 10,
+                depth: request.Limit ?? 100,
                 ct: ct).ConfigureAwait(false);
             if (!result.Success)
                 return HttpResult.Fail<SharedOrderBook>(result);

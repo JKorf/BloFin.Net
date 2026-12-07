@@ -6,6 +6,7 @@ using BloFin.Net.Objects.Options;
 using BloFin.Net.SymbolOrderBooks;
 using CryptoExchange.Net;
 using CryptoExchange.Net.Interfaces;
+using CryptoExchange.Net.OrderBook.V2.Interfaces;
 using CryptoExchange.Net.SharedApis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -76,6 +77,7 @@ namespace Microsoft.Extensions.DependencyInjection
             }).SetHandlerLifetime(Timeout.InfiniteTimeSpan);
             services.Add(new ServiceDescriptor(typeof(IBloFinSocketClient), x => { return new BloFinSocketClient(x.GetRequiredService<IOptions<BloFinSocketOptions>>(), x.GetRequiredService<ILoggerFactory>()); }, socketClientLifeTime ?? ServiceLifetime.Singleton));
 
+            services.AddTransient<IClientOrderBookFactory, BloFinClientOrderBookFactory>();
             services.AddTransient<IBloFinOrderBookFactory, BloFinOrderBookFactory>();
             services.AddTransient<IBloFinTrackerFactory, BloFinTrackerFactory>();
             services.AddTransient<ITrackerFactory, BloFinTrackerFactory>();

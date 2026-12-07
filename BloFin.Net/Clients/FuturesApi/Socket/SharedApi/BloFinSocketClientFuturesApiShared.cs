@@ -35,7 +35,8 @@ namespace BloFin.Net.Clients.FuturesApi
                 SubscribeBalanceOptions,
                 SubscribeFuturesOrderOptions,
                 SubscribePositionOptions,
-                SubscribeFundingInfoOptions
+                SubscribeFundingInfoOptions,
+                SubscribeIncrementalOrderBookOptions
             );
         }
 
