@@ -4,6 +4,7 @@ using BloFin.Net.Objects.Options;
 using CryptoExchange.Net.Converters.MessageParsing.DynamicConverters;
 using CryptoExchange.Net.Objects.Errors;
 using Microsoft.Extensions.Logging;
+using System;
 using System.Net.Http;
 
 namespace BloFin.Net.Clients.FuturesApi
@@ -12,7 +13,7 @@ namespace BloFin.Net.Clients.FuturesApi
     internal partial class BloFinRestClientFuturesApi : BloFinRestClientApi, IBloFinRestClientFuturesApi
     {
         #region fields 
-        private readonly BloFinRestClientFuturesSharedApi _sharedApi;
+        private readonly Lazy<BloFinRestClientFuturesSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping => BloFinErrors.Errors;
         protected override IRestMessageHandler MessageHandler { get; } = new BloFinRestMessageHandler(BloFinErrors.Errors);
@@ -37,13 +38,13 @@ namespace BloFin.Net.Clients.FuturesApi
             ExchangeData = new BloFinRestClientFuturesApiExchangeData(_logger, this);
             Trading = new BloFinRestClientFuturesApiTrading(_logger, this);
 
-            _sharedApi = new BloFinRestClientFuturesSharedApi(this);
+            _sharedApi = new(() => new BloFinRestClientFuturesSharedApi(this));
         }
         #endregion
 
         /// <inheritdoc />
-        public IBloFinRestClientFuturesApiShared SharedClient => _sharedApi;
+        public IBloFinRestClientFuturesApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IBloFinRestClientFuturesSharedApi SharedApi => _sharedApi;
+        public IBloFinRestClientFuturesSharedApi SharedApi => _sharedApi.Value;
     }
 }

@@ -4,6 +4,7 @@ using BloFin.Net.Objects.Options;
 using CryptoExchange.Net.Converters.MessageParsing.DynamicConverters;
 using CryptoExchange.Net.Objects.Errors;
 using Microsoft.Extensions.Logging;
+using System;
 using System.Net.Http;
 
 namespace BloFin.Net.Clients.SpotApi
@@ -11,7 +12,7 @@ namespace BloFin.Net.Clients.SpotApi
     /// <inheritdoc cref="IBloFinRestClientSpotApi" />
     internal class BloFinRestClientSpotApi : BloFinRestClientApi, IBloFinRestClientSpotApi
     {
-        private readonly BloFinRestClientSpotSharedApi _sharedApi;
+        private readonly Lazy<BloFinRestClientSpotSharedApi> _sharedApi;
 
         /// <inheritdoc />
         protected override ErrorMapping ErrorMapping => BloFinErrors.Errors;
@@ -37,10 +38,10 @@ namespace BloFin.Net.Clients.SpotApi
             ExchangeData = new BloFinRestClientSpotApiExchangeData(this);
             Trading = new BloFinRestClientSpotApiTrading(this);
 
-            _sharedApi = new BloFinRestClientSpotSharedApi(this);
+            _sharedApi = new(() => new BloFinRestClientSpotSharedApi(this));
         }
 
         /// <inheritdoc />
-        public IBloFinRestClientSpotSharedApi SharedApi => _sharedApi;
+        public IBloFinRestClientSpotSharedApi SharedApi => _sharedApi.Value;
     }
 }

@@ -31,7 +31,7 @@ namespace BloFin.Net.Clients.FuturesApi
     internal partial class BloFinSocketClientFuturesApi : SocketApiClient<BloFinEnvironment, BloFinAuthenticationProvider, BloFinCredentials>, IBloFinSocketClientFuturesApi
     {
         #region fields
-        private readonly BloFinSocketClientFuturesSharedApi _sharedApi;
+        private readonly Lazy<BloFinSocketClientFuturesSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping => BloFinErrors.Errors;
         #endregion
@@ -46,7 +46,7 @@ namespace BloFin.Net.Clients.FuturesApi
         {
             RateLimiter = BloFinExchange.RateLimiter.BloFinSocket;
 
-            _sharedApi = new BloFinSocketClientFuturesSharedApi(this);
+            _sharedApi = new(() => new BloFinSocketClientFuturesSharedApi(this));
 
             RegisterPeriodicQuery(
                 "Ping",
@@ -351,9 +351,9 @@ namespace BloFin.Net.Clients.FuturesApi
         }
 
         /// <inheritdoc />
-        public IBloFinSocketClientFuturesApiShared SharedClient => _sharedApi;
+        public IBloFinSocketClientFuturesApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IBloFinSocketClientFuturesSharedApi SharedApi => _sharedApi;
+        public IBloFinSocketClientFuturesSharedApi SharedApi => _sharedApi.Value;
 
         /// <inheritdoc />
         public override string FormatSymbol(string baseAsset, string quoteAsset, TradingMode tradingMode, DateTime? deliverDate = null)

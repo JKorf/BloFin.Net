@@ -28,7 +28,7 @@ namespace BloFin.Net.Clients.SpotApi
     /// <inheritdoc cref="IBloFinSocketClientSpotApi" />
     internal class BloFinSocketClientSpotApi : SocketApiClient<BloFinEnvironment, BloFinAuthenticationProvider, BloFinCredentials>, IBloFinSocketClientSpotApi
     {
-        private readonly BloFinSocketClientSpotSharedApi _sharedApi;
+        private readonly Lazy<BloFinSocketClientSpotSharedApi> _sharedApi;
 
         /// <inheritdoc />
         protected override ErrorMapping ErrorMapping => BloFinErrors.Errors;
@@ -40,7 +40,7 @@ namespace BloFin.Net.Clients.SpotApi
         protected override BloFinAuthenticationProvider CreateAuthenticationProvider(BloFinCredentials credentials) => new BloFinAuthenticationProvider(credentials);
 
         /// <inheritdoc />
-        public IBloFinSocketClientSpotSharedApi SharedApi => _sharedApi;
+        public IBloFinSocketClientSpotSharedApi SharedApi => _sharedApi.Value;
 
         /// <summary>
         /// Create the public spot websocket client
@@ -56,7 +56,7 @@ namespace BloFin.Net.Clients.SpotApi
                     _ = connection.TriggerReconnectAsync();
             });
 
-            _sharedApi = new BloFinSocketClientSpotSharedApi(this);
+            _sharedApi = new(() => new BloFinSocketClientSpotSharedApi(this));
         }
 
         /// <inheritdoc />

@@ -17,7 +17,7 @@ namespace BloFin.Net.Clients.Apis
 {
     internal partial class BloFinRestClientAccountApi : BloFinRestClientApi, IBloFinRestClientAccountApi
     {
-        private readonly BloFinRestClientAccountSharedApi _sharedApi;
+        private readonly Lazy<BloFinRestClientAccountSharedApi> _sharedApi;
 
         protected override ErrorMapping ErrorMapping => BloFinErrors.Errors;
         protected override IRestMessageHandler MessageHandler { get; } = new BloFinRestMessageHandler(BloFinErrors.Errors);
@@ -27,7 +27,7 @@ namespace BloFin.Net.Clients.Apis
         internal BloFinRestClientAccountApi(ILoggerFactory? loggerFactory, HttpClient? httpClient, BloFinRestOptions options)
             : base(loggerFactory, httpClient, options.Environment.RestClientAddress, options, options.FuturesOptions)
         {
-            _sharedApi = new BloFinRestClientAccountSharedApi(this);
+            _sharedApi = new(() => new BloFinRestClientAccountSharedApi(this));
         }
 
         #region Get Balances
@@ -146,8 +146,8 @@ namespace BloFin.Net.Clients.Apis
         #endregion
 
         /// <inheritdoc />
-        public IBloFinRestClientAccountApiShared SharedClient => _sharedApi;
+        public IBloFinRestClientAccountApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IBloFinRestClientAccountSharedApi SharedApi => _sharedApi;
+        public IBloFinRestClientAccountSharedApi SharedApi => _sharedApi.Value;
     }
 }
